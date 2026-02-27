@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر Local Mart</title>
+    <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+    <style>
+        body { font-family: sans-serif; text-align: center; background-color: #f4f4f4; padding: 50px; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); max-width: 300px; margin: auto; }
+        button { background-color: #673ab7; color: white; border: none; padding: 12px 25px; border-radius: 8px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>مرحباً بك في Local Mart</h2>
+        <p>هذا المتجر يعمل على شبكة Pi</p>
+        <p><b>السعر: 1 Pi</b></p>
+        <button onclick="startPayment()">شراء الآن</button>
+    </div>
+
+    <script>
+        const Pi = window.Pi;
+        Pi.init({ version: "2.0", sandbox: true });
+
+        async function startPayment() {
+            try {
+                const payment = await Pi.createPayment({
+                    amount: 1,
+                    memo: "شراء منتج تجريبي",
+                    metadata: { itemId: "test-item-1" }
+                }, {
+                    onReadyForServerApproval: (id) => console.log("بانتظار الموافقة:", id),
+                    onReadyForServerCompletion: (id, tx) => alert("شكراً لك! تم الدفع بنجاح"),
+                    onCancel: (id) => alert("تم إلغاء عملية الدفع"),
+                    onError: (error) => console.error(error)
+                });
+            } catch (e) {
+                alert("افتح الرابط من داخل متصفح Pi Browser لتتمكن من الدفع");
+            }
+        }
+    </script>
+</body>
+</html>
