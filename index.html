@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>متجر Local Mart</title>
+    <title>Local Mart</title>
     <script src="https://sdk.minepi.com/pi-sdk.js"></script>
     <style>
         body { font-family: sans-serif; text-align: center; background-color: #f4f4f4; padding: 50px; }
@@ -16,29 +16,34 @@
         <h2>مرحباً بك في Local Mart</h2>
         <p>هذا المتجر يعمل على شبكة Pi</p>
         <p><b>السعر: 1 Pi</b></p>
-        <button onclick="startPayment()">شراء الآن</button>
+        <button id="btn-pay">شراء الآن</button>
     </div>
 
     <script>
         const Pi = window.Pi;
         Pi.init({ version: "2.0", sandbox: true });
 
-        async function startPayment() {
+        document.getElementById('btn-pay').onclick = async function() {
             try {
                 const payment = await Pi.createPayment({
                     amount: 1,
-                    memo: "شراء منتج تجريبي",
-                    metadata: { itemId: "test-item-1" }
+                    memo: "تجربة شراء",
+                    metadata: { itemId: "item-001" }
                 }, {
-                    onReadyForServerApproval: (id) => console.log("بانتظار الموافقة:", id),
-                    onReadyForServerCompletion: (id, tx) => alert("شكراً لك! تم الدفع بنجاح"),
-                    onCancel: (id) => alert("تم إلغاء عملية الدفع"),
+                    onReadyForServerApproval: (id) => console.log(id),
+                    onReadyForServerCompletion: (id, tx) => alert("تم الدفع بنجاح!"),
+                    onCancel: (id) => console.log("إلغاء"),
                     onError: (error) => console.error(error)
                 });
             } catch (e) {
-                alert("افتح الرابط من داخل متصفح Pi Browser لتتمكن من الدفع");
+                // التأكد من أن الخطأ ليس بسبب المتصفح
+                if (window.navigator.userAgent.includes("PiBrowser")) {
+                    alert("يرجى التأكد من تسجيل الدخول لمحفظتك أولاً");
+                } else {
+                    alert("افتح الرابط من داخل متصفح Pi Browser لتتمكن من الدفع");
+                }
             }
-        }
+        };
     </script>
 </body>
 </html>
