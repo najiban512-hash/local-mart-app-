@@ -3,47 +3,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Local Mart</title>
+    <title>متجر Local Mart</title>
     <script src="https://sdk.minepi.com/pi-sdk.js"></script>
     <style>
-        body { font-family: sans-serif; text-align: center; background-color: #f4f4f4; padding: 50px; }
-        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); max-width: 300px; margin: auto; }
-        button { background-color: #673ab7; color: white; border: none; padding: 12px 25px; border-radius: 8px; font-size: 16px; cursor: pointer; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 0; }
+        header { background-color: #673ab7; color: white; padding: 15px; text-align: center; font-size: 24px; font-weight: bold; }
+        .container { padding: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+        .product-card { background: white; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 280px; overflow: hidden; transition: 0.3s; }
+        .product-card:hover { transform: translateY(-5px); }
+        .product-info { padding: 15px; text-align: center; }
+        .price { color: #e91e63; font-size: 20px; font-weight: bold; margin: 10px 0; }
+        .buy-btn { background-color: #673ab7; color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; width: 100%; font-size: 16px; }
+        footer { text-align: center; padding: 20px; color: #666; font-size: 14px; }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h2>مرحباً بك في Local Mart</h2>
-        <p>هذا المتجر يعمل على شبكة Pi</p>
-        <p><b>السعر: 1 Pi</b></p>
-        <button id="btn-pay">شراء الآن</button>
+
+<header>متجر Local Mart للسلع المحلية</header>
+
+<div class="container">
+    <div class="product-card">
+        <div class="product-info">
+            <h3>سلة خضروات طازجة</h3>
+            <p>خضروات عضوية من المزرعة مباشرة</p>
+            <div class="price">1 Pi</div>
+            <button class="buy-btn" onclick="pay(1, 'سلة خضروات')">شراء بواسطة Pi</button>
+        </div>
     </div>
 
-    <script>
-        const Pi = window.Pi;
-        Pi.init({ version: "2.0", sandbox: true });
+    <div class="product-card">
+        <div class="product-info">
+            <h3>زيت زيتون أصلي</h3>
+            <p>زيت زيتون بكر ممتاز 1 لتر</p>
+            <div class="price">2 Pi</div>
+            <button class="buy-btn" onclick="pay(2, 'زيت زيتون')">شراء بواسطة Pi</button>
+        </div>
+    </div>
+</div>
 
-        document.getElementById('btn-pay').onclick = async function() {
-            try {
-                const payment = await Pi.createPayment({
-                    amount: 1,
-                    memo: "تجربة شراء",
-                    metadata: { itemId: "item-001" }
-                }, {
-                    onReadyForServerApproval: (id) => console.log(id),
-                    onReadyForServerCompletion: (id, tx) => alert("تم الدفع بنجاح!"),
-                    onCancel: (id) => console.log("إلغاء"),
-                    onError: (error) => console.error(error)
-                });
-            } catch (e) {
-                // التأكد من أن الخطأ ليس بسبب المتصفح
-                if (window.navigator.userAgent.includes("PiBrowser")) {
-                    alert("يرجى التأكد من تسجيل الدخول لمحفظتك أولاً");
-                } else {
-                    alert("افتح الرابط من داخل متصفح Pi Browser لتتمكن من الدفع");
-                }
-            }
-        };
-    </script>
+<footer>جميع الحقوق محفوظة لمتجر نجيب © 2026</footer>
+
+<script>
+    const Pi = window.Pi;
+    Pi.init({ version: "2.0", sandbox: true });
+
+    async function pay(amount, productName) {
+        try {
+            const payment = await Pi.createPayment({
+                amount: amount,
+                memo: "شراء: " + productName,
+                metadata: { item: productName }
+            }, {
+                onReadyForServerApproval: (id) => console.log("تحت المراجعة: ", id),
+                onReadyForServerCompletion: (id, tx) => alert("مبروك! تم شراء " + productName),
+                onCancel: (id) => console.log("تم الإلغاء"),
+                onError: (error) => console.error(error)
+            });
+        } catch (e) {
+            alert("يرجى فتح المتجر من داخل متصفح Pi Browser واستخدام المحفظة.");
+        }
+    }
+</script>
 </body>
 </html>
